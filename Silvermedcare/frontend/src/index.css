@@ -1,0 +1,179 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: light;
+  color: #20303a;
+  background:
+    radial-gradient(circle at top left, rgba(211, 237, 231, 0.95), transparent 30%),
+    radial-gradient(circle at top right, rgba(255, 233, 211, 0.9), transparent 28%),
+    linear-gradient(180deg, #f8f4ea 0%, #f2f7f4 48%, #edf3f7 100%);
+  --bg-soft: rgba(255, 251, 245, 0.78);
+  --bg-panel: rgba(255, 255, 255, 0.74);
+  --line-soft: rgba(61, 97, 85, 0.11);
+  --shadow-soft: 0 24px 80px rgba(35, 62, 57, 0.12);
+  --shadow-card: 0 18px 44px rgba(44, 68, 62, 0.1);
+  --shadow-mobile: 0 14px 34px rgba(23, 49, 43, 0.12);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  overflow: hidden;
+}
+
+body {
+  overflow: hidden;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  color: #20303a;
+  background:
+    radial-gradient(circle at top left, rgba(211, 237, 231, 0.95), transparent 30%),
+    radial-gradient(circle at top right, rgba(255, 233, 211, 0.9), transparent 28%),
+    linear-gradient(180deg, #f8f4ea 0%, #f2f7f4 48%, #edf3f7 100%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(73, 112, 101, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(73, 112, 101, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 75%);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+input,
+textarea {
+  min-width: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: 0.01em;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .glass {
+    background: rgba(255, 252, 247, 0.62);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(66, 97, 86, 0.08);
+  }
+
+  .surface-panel {
+    background: var(--bg-panel);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line-soft);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .surface-card {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(61, 97, 85, 0.1);
+    box-shadow: var(--shadow-card);
+  }
+
+  .soft-ring {
+    box-shadow:
+      0 0 0 1px rgba(69, 112, 100, 0.08),
+      0 16px 42px rgba(37, 68, 60, 0.08);
+  }
+
+  .hero-glow {
+    position: relative;
+  }
+
+  .hero-glow::after {
+    content: '';
+    position: absolute;
+    inset: -18% 18% auto -14%;
+    z-index: -1;
+    height: 52%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(129, 194, 175, 0.28), rgba(255, 205, 153, 0.18));
+    filter: blur(34px);
+  }
+
+  .min-h-dvh {
+    min-height: 100dvh;
+  }
+
+  .mobile-safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+
+  .mobile-chip {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(61, 97, 85, 0.08);
+    box-shadow: var(--shadow-mobile);
+    backdrop-filter: blur(18px);
+  }
+}
+
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+  }
+
+  body::before {
+    background-size: 24px 24px;
+  }
+
+  .surface-panel {
+    box-shadow: 0 16px 40px rgba(33, 58, 53, 0.1);
+  }
+
+  .surface-card {
+    box-shadow: 0 12px 32px rgba(33, 58, 53, 0.08);
+  }
+}
