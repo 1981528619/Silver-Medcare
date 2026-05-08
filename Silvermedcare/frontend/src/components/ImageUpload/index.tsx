@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { apiClient } from '../../services/api';
+import { recognizeDrugFromImage } from '../../services/api';
 
 interface ImageUploadProps {
   onAddHistory?: (type: 'image', title: string, content: string, data?: any) => void;
@@ -91,9 +91,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onAddHistory, initialResult }
       return;
     }
 
-    const formData = new FormData();
-    formData.append('image', selectedFile);
-
     setIsLoading(true);
     setError(null);
     stopTyping();
@@ -101,14 +98,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onAddHistory, initialResult }
     setIsTyping(false);
 
     try {
-      const response = await apiClient.post('/api/image/recognize', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      const drugResult = {
-        drugName: response.data.drugName,
-        instructions: response.data.instructions,
-      };
+      const drugResult = await recognizeDrugFromImage(selectedFile);
 
       setResult(drugResult);
       typeWriterEffect(drugResult.instructions);
@@ -120,7 +110,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onAddHistory, initialResult }
       );
     } catch (uploadError: any) {
       console.error('Error uploading image:', uploadError);
-      const message = uploadError?.response?.data?.error || '识别失败，请确认后端服务和识别接口配置正常。';
+      const message = uploadError?.message || '识别失败，请确认前端模型配置是否正确。';
 
       setError(message);
       setResult({ drugName: '未知药物', instructions: message });
@@ -141,7 +131,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onAddHistory, initialResult }
           <div className="mt-4">
             <h2 className="font-display text-[38px] leading-none text-slate-900 md:text-[46px]">药品图片识别</h2>
             <p className="mt-5 max-w-xl text-[16px] leading-8 text-slate-500 md:text-[17px]">
-              上传药品外包装、药板或瓶身图片，系统会识别药名，并输出更精简的病症和用药事项摘要。
+              上传药品外包装、药板或瓶身图片，系统会识别药名，并输出更精简的症状和用药事项摘要。
             </p>
           </div>
 

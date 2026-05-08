@@ -1,25 +1,24 @@
 # Silver Medcare
 
-Silver Medcare 是一个面向医疗健康场景的全栈 AI 助手示例项目，提供健康问答、药品图片识别和药物相互作用查询能力。
+Silver Medcare 现已调整为纯前端医疗 AI 演示项目。浏览器会直接请求兼容 DashScope 的文本与视觉模型，用于健康问答、药品图片识别和药物相互作用查询。
 
 ## 项目特性
 
-- 基于医疗领域大模型流程的健康问答
+- 基于浏览器直连模型的医疗健康问答
 - 支持上传药品图片进行识别
 - 支持输入两种药物名称进行联用风险查询
-- 前后端分离，便于本地开发和独立部署
+- 前端可直接部署到静态网站，无运行时后端依赖
 
 ## 技术栈
 
 - 前端：React、Vite、TypeScript、Tailwind CSS
-- 后端：Node.js、Express、TypeScript
 - 模型服务：兼容 DashScope 的文本与视觉接口
 
 ## 目录结构
 
 ```text
 Silvermedcare/
-|- backend/          Express + TypeScript 后端
+|- backend/          历史后端代码，纯前端部署时不再需要
 |- frontend/         React + Vite 前端
 |- start.bat         Windows 本地启动脚本
 |- test.png          测试图片示例
@@ -30,140 +29,95 @@ Silvermedcare/
 
 ### 1. 安装依赖
 
-前端：
-
 ```bash
 cd frontend
 npm install
 ```
 
-后端：
-
-```bash
-cd backend
-npm install
-```
-
 ### 2. 配置环境变量
-
-后端：
-
-```bash
-copy backend\.env.example backend\.env
-```
-
-然后在 `backend/.env` 中填写以下配置：
-
-- `BAILIAN_APP_ID`
-- `BAILIAN_APP_URL`
-- `BAILIAN_API_KEY`
-- `BAILIAN_WORKSPACE_ID`（按你的 DashScope 配置决定是否需要）
-- `VISION_API_KEY`
-- `VISION_API_URL`
-- `VISION_MODEL`
-- `PORT`
-
-前端：
 
 ```bash
 copy frontend\.env.example frontend\.env
 ```
 
-本地开发建议配置：
+在 `frontend/.env` 中填写：
 
 ```env
-VITE_DEV_API_PROXY_TARGET=http://localhost:8000
-VITE_API_BASE_URL=
+VITE_BAILIAN_APP_ID=
+VITE_BAILIAN_APP_URL=
+VITE_BAILIAN_API_KEY=
+VITE_BAILIAN_WORKSPACE_ID=
+VITE_VISION_API_KEY=
+VITE_VISION_API_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+VITE_VISION_MODEL=qwen3.6-flash
 ```
 
-### 3. 启动项目
+说明：
 
-方式一：直接运行 Windows 启动脚本
+- `VITE_BAILIAN_APP_ID` 和 `VITE_BAILIAN_APP_URL` 二选一即可。
+- `VITE_BAILIAN_API_KEY` 用于文本问答和药物联用分析。
+- `VITE_VISION_API_KEY` 用于图片识别。
+- 这些变量会被打包进前端产物，用户在浏览器侧可以看到。
 
-```bat
-start.bat
-```
-
-方式二：手动分别启动前后端
-
-前端：
+### 3. 本地运行
 
 ```bash
 cd frontend
 npm run dev -- --port 3000 --host 0.0.0.0
 ```
 
-后端：
-
-```bash
-cd backend
-npm run build
-npm run start
-```
-
-默认本地地址：
+默认地址：
 
 - 前端：[http://localhost:3000](http://localhost:3000)
-- 后端：[http://localhost:8000](http://localhost:8000)
 
 ## 构建
-
-前端：
 
 ```bash
 cd frontend
 npm run build
 ```
 
-后端：
+构建后的静态文件位于 `frontend/dist`，可以部署到 Vercel、Netlify、GitHub Pages 或任意静态托管平台。
 
-```bash
-cd backend
-npm run build
-```
+## 部署建议
 
-## API 概览
+### Vercel
 
-- `GET /api/health`：健康检查
-- `POST /api/chat`：医疗问答
-- `POST /api/image/recognize`：药品图片识别
-- `POST /api/drug/interaction`：药物相互作用查询
+1. 导入仓库
+2. Root Directory 选择 `frontend`
+3. Build Command 填 `npm run build`
+4. Output Directory 填 `dist`
+5. 在环境变量中填写：
+   `VITE_BAILIAN_APP_ID`
+   `VITE_BAILIAN_APP_URL`
+   `VITE_BAILIAN_API_KEY`
+   `VITE_BAILIAN_WORKSPACE_ID`
+   `VITE_VISION_API_KEY`
+   `VITE_VISION_API_URL`
+   `VITE_VISION_MODEL`
 
-### `POST /api/chat` 请求示例
+### Netlify
 
-```json
-{
-  "message": "高血压患者在日常饮食中要注意什么？"
-}
-```
+1. 导入仓库
+2. Base directory 选择 `frontend`
+3. Build command 填 `npm run build`
+4. Publish directory 填 `dist`
+5. 在站点环境变量中填写与上面相同的 `VITE_*` 配置
 
-### `POST /api/drug/interaction` 请求示例
+### GitHub Pages
 
-```json
-{
-  "drug1": "阿司匹林",
-  "drug2": "布洛芬"
-}
-```
-
-返回示例：
-
-```json
-{
-  "canTakeTogether": false,
-  "message": "两者同服可能增加胃肠道刺激和出血风险。"
-}
-```
+不推荐直接用 GitHub Pages 部署当前版本，因为它通常仍需要你在本地先完成构建，而你这台机器当前 Node 环境存在 `spawn EPERM` 问题。
 
 ## 说明
 
 - 这是一个演示项目，不应被视为医学诊断或处方建议。
 - 模型生成结果可能存在误差或不完整，真实医疗场景中需要谨慎核验。
-- 发布到 GitHub 前，不要提交真实的 API Key、密钥或部署凭据。
+- 纯前端部署会暴露 API Key，仅适合演示、测试或低风险场景。
+- 如果本地执行 `npm run dev` 或 `npm run build` 报 `spawn EPERM`，通常不是项目代码问题，而是当前机器上的 Node 运行环境禁止 Node 再启动子进程，Vite/esbuild 因此无法运行。
 
 ## 发布前检查
 
-- 本地开发前先复制 `.env.example` 文件
-- 确保 `dist`、日志、上传目录和缓存文件不进入版本控制
-- 发布前确认已经替换所有私人密钥
-- 如果希望他人复用代码，请保留或调整许可证
+- 本地开发前先复制 `.env.example`
+- 除非你明确要提交构建产物，否则不要把 `dist` 提交到版本库
+- 发布前替换掉任何暴露过的演示密钥
+- 如果要用于生产环境，建议把模型调用迁回服务端或 Serverless

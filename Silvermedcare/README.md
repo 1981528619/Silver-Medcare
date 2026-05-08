@@ -1,27 +1,26 @@
 # Silver Medcare
 
-Silver Medcare is a full-stack medical AI assistant demo for health Q&A, drug image recognition, and drug interaction checks.
+Silver Medcare is a frontend-only medical AI demo. The browser calls DashScope-compatible text and vision models directly for health Q&A, drug image recognition, and drug interaction checks.
 
-中文说明见 [README.zh-CN.md](C:\Users\Midra\Desktop\proj\Silvermedcare\README.zh-CN.md)。
+Chinese documentation: [README.zh-CN.md](C:/Users/Midra/Desktop/huoxlong/proj/Silvermedcare/README.zh-CN.md)
 
 ## Features
 
-- Medical health Q&A powered by a medical-domain LLM workflow
+- Medical health Q&A powered by browser-side model requests
 - Drug image recognition from uploaded medicine photos
 - Drug interaction checking for two named medications
-- Frontend and backend separated for local development and independent deployment
+- Static-site friendly frontend build with no runtime backend dependency
 
 ## Tech Stack
 
 - Frontend: React, Vite, TypeScript, Tailwind CSS
-- Backend: Node.js, Express, TypeScript
 - Model services: DashScope-compatible text and vision APIs
 
 ## Project Structure
 
 ```text
 Silvermedcare/
-|- backend/          Express + TypeScript backend
+|- backend/          Legacy backend code, not required for frontend-only deployment
 |- frontend/         React + Vite frontend
 |- start.bat         Windows local startup script
 |- test.png          Sample image for testing
@@ -32,140 +31,95 @@ Silvermedcare/
 
 ### 1. Install dependencies
 
-Frontend:
-
 ```bash
 cd frontend
 npm install
 ```
 
-Backend:
-
-```bash
-cd backend
-npm install
-```
-
 ### 2. Configure environment variables
-
-Backend:
-
-```bash
-copy backend\.env.example backend\.env
-```
-
-Fill in these values in `backend/.env`:
-
-- `BAILIAN_APP_ID`
-- `BAILIAN_APP_URL`
-- `BAILIAN_API_KEY`
-- `BAILIAN_WORKSPACE_ID` (optional depending on your DashScope setup)
-- `VISION_API_KEY`
-- `VISION_API_URL`
-- `VISION_MODEL`
-- `PORT`
-
-Frontend:
 
 ```bash
 copy frontend\.env.example frontend\.env
 ```
 
-Recommended local development values:
+Fill in `frontend/.env`:
 
 ```env
-VITE_DEV_API_PROXY_TARGET=http://localhost:8000
-VITE_API_BASE_URL=
+VITE_BAILIAN_APP_ID=
+VITE_BAILIAN_APP_URL=
+VITE_BAILIAN_API_KEY=
+VITE_BAILIAN_WORKSPACE_ID=
+VITE_VISION_API_KEY=
+VITE_VISION_API_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+VITE_VISION_MODEL=qwen3.6-flash
 ```
 
-### 3. Run the project
+Notes:
 
-Option A: Windows startup script
+- Configure either `VITE_BAILIAN_APP_ID` or `VITE_BAILIAN_APP_URL`.
+- `VITE_BAILIAN_API_KEY` is used for text requests.
+- `VITE_VISION_API_KEY` is used for image recognition requests.
+- These values are bundled into the frontend build and are visible to end users.
 
-```bat
-start.bat
-```
-
-Option B: Run services manually
-
-Frontend:
+### 3. Run locally
 
 ```bash
 cd frontend
 npm run dev -- --port 3000 --host 0.0.0.0
 ```
 
-Backend:
-
-```bash
-cd backend
-npm run build
-npm run start
-```
-
-Default local addresses:
+Default local address:
 
 - Frontend: [http://localhost:3000](http://localhost:3000)
-- Backend: [http://localhost:8000](http://localhost:8000)
 
 ## Build
-
-Frontend:
 
 ```bash
 cd frontend
 npm run build
 ```
 
-Backend:
+The generated static files will be in `frontend/dist` and can be deployed to Vercel, Netlify, GitHub Pages, or any static hosting platform.
 
-```bash
-cd backend
-npm run build
-```
+## Deployment
 
-## API Overview
+### Vercel
 
-- `GET /api/health` - Health check
-- `POST /api/chat` - Medical Q&A
-- `POST /api/image/recognize` - Drug image recognition
-- `POST /api/drug/interaction` - Drug interaction check
+1. Import the repository
+2. Set Root Directory to `frontend`
+3. Set Build Command to `npm run build`
+4. Set Output Directory to `dist`
+5. Add these environment variables:
+   `VITE_BAILIAN_APP_ID`
+   `VITE_BAILIAN_APP_URL`
+   `VITE_BAILIAN_API_KEY`
+   `VITE_BAILIAN_WORKSPACE_ID`
+   `VITE_VISION_API_KEY`
+   `VITE_VISION_API_URL`
+   `VITE_VISION_MODEL`
 
-### Example: `POST /api/chat`
+### Netlify
 
-```json
-{
-  "message": "What should a person with high blood pressure pay attention to in daily diet?"
-}
-```
+1. Import the repository
+2. Set Base directory to `frontend`
+3. Set Build command to `npm run build`
+4. Set Publish directory to `dist`
+5. Add the same `VITE_*` environment variables
 
-### Example: `POST /api/drug/interaction`
+### GitHub Pages
 
-```json
-{
-  "drug1": "Aspirin",
-  "drug2": "Ibuprofen"
-}
-```
-
-Example response:
-
-```json
-{
-  "canTakeTogether": false,
-  "message": "Taking these together may increase gastrointestinal irritation and bleeding risk."
-}
-```
+GitHub Pages is not recommended for the current setup because it typically still requires a successful local build first, and this machine currently has a Node child-process spawning issue (`spawn EPERM`).
 
 ## Notes
 
 - This project is a demo and should not be treated as medical diagnosis or prescribing advice.
 - Model-generated outputs may be inaccurate or incomplete and should be reviewed carefully in real medical scenarios.
-- Do not commit real API keys or deployment secrets to GitHub.
+- Frontend-only deployment exposes API keys to the browser. Use this mode only for demos, testing, or low-risk scenarios.
+- If local `npm run dev` or `npm run build` fails with `spawn EPERM`, the issue is likely the local Node runtime environment rather than the project code. Vite/esbuild require Node to spawn child processes.
 
 ## Release Checklist
 
-- Copy `.env.example` files before local development
-- Keep `dist`, logs, uploads, and caches out of version control
-- Replace any private keys before publishing
-- Add a license before open-source release if you want others to reuse the code
+- Copy `.env.example` before local development
+- Keep `dist` out of version control unless you intentionally publish built assets
+- Replace any exposed demo keys before publishing
+- Consider moving model calls behind a server or serverless function for production use

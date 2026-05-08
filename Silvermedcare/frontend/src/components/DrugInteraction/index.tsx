@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiClient } from '../../services/api';
+import { checkDrugInteraction } from '../../services/api';
 
 interface DrugInteractionProps {
   onAddHistory?: (type: 'interaction', title: string, content: string, data?: any) => void;
@@ -43,23 +43,18 @@ const DrugInteraction: React.FC<DrugInteractionProps> = ({ onAddHistory, initial
     setResult(null);
 
     try {
-      const response = await apiClient.post('/api/drug/interaction', { drug1, drug2 });
-
-      const interactionResult = {
-        canTakeTogether: response.data.canTakeTogether,
-        message: response.data.message,
-      };
+      const interactionResult = await checkDrugInteraction(drug1, drug2);
 
       setResult(interactionResult);
       onAddHistory?.(
         'interaction',
         `${drug1} + ${drug2}`,
-        `药物一: ${drug1}\n药物二: ${drug2}\n\n结果: ${response.data.message}`,
+        `药物一: ${drug1}\n药物二: ${drug2}\n\n结果: ${interactionResult.message}`,
         { interactionData: { drug1, drug2, ...interactionResult } },
       );
     } catch (requestError: any) {
       console.error('Error checking drug interaction:', requestError);
-      const message = requestError?.response?.data?.error || '查询失败，请稍后重试。';
+      const message = requestError?.message || '查询失败，请稍后重试。';
 
       setError(message);
       onAddHistory?.('interaction', `${drug1} + ${drug2}`, message, {
@@ -77,7 +72,7 @@ const DrugInteraction: React.FC<DrugInteractionProps> = ({ onAddHistory, initial
           <p className="text-[13px] uppercase tracking-[0.3em] text-slate-500">Interaction Check</p>
           <h2 className="mt-4 font-display text-[38px] leading-none text-slate-900 md:text-[46px]">药物联用查询</h2>
           <p className="mt-5 max-w-xl text-[16px] leading-8 text-slate-500 md:text-[17px]">
-            输入两种药物名称，快速查看是否适合同时服用。
+            输入两种药物名称，快速查看是否适合同时间服用。
           </p>
 
           <form onSubmit={handleSubmit} className="mt-10 space-y-6">

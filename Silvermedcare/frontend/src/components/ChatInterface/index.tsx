@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { apiClient } from '../../services/api';
+import { chatWithMedicalAssistant } from '../../services/api';
 
 interface Message {
   id: string;
@@ -94,10 +94,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       setIsLoading(true);
 
       try {
-        const response = await apiClient.post('/api/chat', { message: trimmedInput });
+        const responseText = await chatWithMedicalAssistant(trimmedInput);
         const assistantMessage: Message = {
           id: assistantMessageId,
-          content: response.data.response,
+          content: responseText,
           role: 'assistant',
           timestamp: new Date(),
         };
@@ -106,8 +106,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         setMessages((previous) =>
           previous.map((message) => (message.id === assistantMessageId ? assistantMessage : message)),
         );
-        typeWriterEffect(response.data.response);
-        onAddHistory?.('chat', title, `问：${trimmedInput}\n答：${response.data.response}`, {
+        typeWriterEffect(responseText);
+        onAddHistory?.('chat', title, `问：${trimmedInput}\n答：${responseText}`, {
           id: conversationIdRef.current,
           chatData: { messages: finalMessages },
         });
